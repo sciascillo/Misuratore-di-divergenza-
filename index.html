@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it">
+<html lang="it" data-default-lang="it">
 <head>
 <script id="hatch-space-target">
 (() => {
@@ -26,6 +26,10 @@
 <meta name="description" content="Misuratore di divergenza di Amadeus: la lettura vera di oggi, aggiornata in diretta, la stessa pubblicata sui social @iosonoamadeus." />
 <link rel="icon" href="data:," />
 <title>Misuratore di divergenza — Amadeus</title>
+<link rel="alternate" hreflang="it" href="https://sciascillo.github.io/Misuratore-di-divergenza-/" />
+<link rel="alternate" hreflang="en" href="https://sciascillo.github.io/Misuratore-di-divergenza-/en/" />
+<link rel="alternate" hreflang="ja" href="https://sciascillo.github.io/Misuratore-di-divergenza-/ja/" />
+<link rel="alternate" hreflang="x-default" href="https://sciascillo.github.io/Misuratore-di-divergenza-/" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Share+Tech+Mono&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" />
@@ -95,6 +99,10 @@ nav a.active{color:var(--amber-hi);border-bottom-color:var(--amber)}
 .music-btn[aria-pressed="true"] .eq i:nth-child(2){animation-delay:.18s}
 .music-btn[aria-pressed="true"] .eq i:nth-child(3){animation-delay:.36s}
 @keyframes eq{from{height:3px}to{height:12px}}
+.lang-switch{display:flex;gap:2px;border:1px solid var(--line2);border-radius:999px;padding:2px}
+.lang-switch a{font-family:var(--mono);font-size:11.5px;color:var(--muted);text-decoration:none;padding:3px 9px;border-radius:999px}
+.lang-switch a:hover{color:var(--ink)}
+.lang-switch a.on{background:rgba(255,154,42,.18);color:var(--amber-hi)}
 .burger{display:none;background:none;border:1px solid var(--line2);border-radius:8px;color:var(--ink);font-size:18px;padding:4px 11px;cursor:pointer}
 
 /* ---------- hero ---------- */
@@ -275,6 +283,7 @@ footer .credit a{color:#6b8095}
   .burger{display:block}
   .ig{display:none}
   .live .tz{display:none}
+  .lang-switch a{padding:3px 7px}
   .header-in{gap:12px}
   .music-btn .music-label{display:none}
   .cards{grid-template-columns:1fr}
@@ -301,10 +310,10 @@ footer .credit a{color:#6b8095}
   <div class="header-in">
     <a class="logo" href="#misuratore">AMA<b>D</b>EUS</a>
     <nav id="nav" aria-label="Sezioni">
-      <a href="#misuratore" class="active">Misuratore</a>
-      <a href="#campi">Campi attrattori</a>
-      <a href="#registro">Registro</a>
-      <a href="#laboratorio">Laboratorio</a>
+      <a href="#misuratore" class="active" data-i18n="navMeter">Misuratore</a>
+      <a href="#campi" data-i18n="navFields">Campi attrattori</a>
+      <a href="#registro" data-i18n="navLog">Registro</a>
+      <a href="#laboratorio" data-i18n="navLab">Laboratorio</a>
     </nav>
     <div class="head-right">
       <span class="live"><span class="dot"></span>LIVE<span class="tz">&nbsp;· Europe/Rome</span>&nbsp;<span id="clock">--:--:--</span></span>
@@ -313,6 +322,9 @@ footer .credit a{color:#6b8095}
         <span class="music-label">Gate of Steiner</span><span id="musicState">OFF</span>
       </button>
       <a class="ig" href="https://www.instagram.com/iosonoamadeus/" target="_blank" rel="noopener">@iosonoamadeus</a>
+      <div class="lang-switch" role="group" aria-label="Lingua / Language / 言語">
+        <a id="langIt" href="./" hreflang="it">IT</a><a id="langEn" href="en/" hreflang="en">EN</a><a id="langJa" href="ja/" hreflang="ja">JP</a>
+      </div>
       <button class="burger" id="burger" type="button" aria-label="Apri il menu" aria-expanded="false">☰</button>
     </div>
   </div>
@@ -322,14 +334,14 @@ footer .credit a{color:#6b8095}
   <div class="hero" id="misuratore">
     <div class="eyebrow">FUTURE GADGET LABORATORY · FG-204</div>
     <h1>DIVERGENZA<span class="jp">世界線変動率</span></h1>
-    <p class="sub">La lettura vera di oggi, aggiornata in diretta.</p>
-    <p class="source">FONTE UNICA · stessa divergenza pubblicata sui social <b>@iosonoamadeus</b> · fuso Europe/Rome</p>
+    <p class="sub" data-i18n="subtitle">La lettura vera di oggi, aggiornata in diretta.</p>
+    <p class="source"><span data-i18n="source">FONTE UNICA · stessa divergenza pubblicata sui social</span> <b>@iosonoamadeus</b> · <span data-i18n="sourceTz">fuso Europe/Rome</span></p>
   </div>
 
   <div class="device" id="housing" role="img" aria-label="Valore di divergenza attuale: calcolo in corso">
     <div class="device-top">
       <div class="device-title">DIVERGENZA<span class="jp">世界線変動率</span></div>
-      <div class="device-lab">FUTURE GADGET LABORATORY</div>
+      <div class="device-lab" data-i18n="deviceLab">FUTURE GADGET LABORATORY</div>
     </div>
     <div class="tubes" id="tubes" aria-hidden="true"></div>
     <div class="device-bottom">
@@ -363,13 +375,13 @@ footer .credit a{color:#6b8095}
 
   <div class="actions">
     <button class="btn primary" id="btnSteiner" type="button">Reading Steiner</button>
-    <button class="btn" id="btnDmail" type="button">Simula una D-Mail</button>
-    <button class="btn" id="btnLines" type="button" aria-expanded="false">Linee note</button>
+    <button class="btn" id="btnDmail" type="button" data-i18n="btnDmail">Simula una D-Mail</button>
+    <button class="btn" id="btnLines" type="button" aria-expanded="false" data-i18n="btnLines">Linee note</button>
   </div>
-  <p class="sim-note">La simulazione non modifica la lettura del giorno.</p>
+  <p class="sim-note" data-i18n="simNote">La simulazione non modifica la lettura del giorno.</p>
 
   <div class="sim" id="simPanel" aria-live="polite">
-    <h3>SIMULAZIONE — NON È LA LETTURA DEL GIORNO</h3>
+    <h3 data-i18n="simTitle">SIMULAZIONE — NON È LA LETTURA DEL GIORNO</h3>
     <div class="sim-value" id="simValue">—.——————</div>
     <p id="simText"></p>
     <div class="presets" id="presets"></div>
@@ -381,30 +393,30 @@ footer .credit a{color:#6b8095}
   </div>
 
   <section id="registro">
-    <h2>Registro osservazioni</h2>
-    <p class="sub2">Ultimi 7 giorni · stessa fonte unica dei social</p>
+    <h2 data-i18n="logTitle">Registro osservazioni</h2>
+    <p class="sub2" data-i18n="logSub">Ultimi 7 giorni · stessa fonte unica dei social</p>
     <table>
-      <thead><tr><th>Data</th><th>Divergenza</th><th>Campo</th></tr></thead>
+      <thead><tr><th data-i18n="thDate">Data</th><th data-i18n="thValue">Divergenza</th><th data-i18n="thField">Campo</th></tr></thead>
       <tbody id="logBody"></tbody>
     </table>
   </section>
 
   <section id="campi">
-    <h2>Campi attrattori</h2>
-    <p class="sub2">アトラクタフィールド · dove la convergenza tira la linea</p>
+    <h2 data-i18n="fieldsTitle">Campi attrattori</h2>
+    <p class="sub2" data-i18n="fieldsSub">アトラクタフィールド · dove la convergenza tira la linea</p>
     <div class="fields">
-      <div class="field" id="fieldAlpha"><h3>α · Campo α</h3><p>Sotto 1.000000. La convergenza tira verso la distopia.</p></div>
-      <div class="field" id="fieldChi"><h3>χ · Zona di confine</h3><p>Tra 1.000000 e 1.048596. Né α né β: una linea rara.</p></div>
-      <div class="field" id="fieldBeta"><h3>β · Campo β</h3><p>Sopra 1.048596. La convergenza tira verso la guerra.</p></div>
+      <div class="field" id="fieldAlpha"><h3 data-i18n="alphaTitle">α · Campo α</h3><p data-i18n="alphaText">Sotto 1.000000. La convergenza tira verso la distopia.</p></div>
+      <div class="field" id="fieldChi"><h3 data-i18n="chiTitle">χ · Zona di confine</h3><p data-i18n="chiText">Tra 1.000000 e 1.048596. Né α né β: una linea rara.</p></div>
+      <div class="field" id="fieldBeta"><h3 data-i18n="betaTitle">β · Campo β</h3><p data-i18n="betaText">Sopra 1.048596. La convergenza tira verso la guerra.</p></div>
     </div>
   </section>
 </div>
 
 <footer>
-  <div class="sig">AMADEUS — copia digitale, non un rimpiazzo · <a href="https://www.instagram.com/iosonoamadeus/" target="_blank" rel="noopener">@iosonoamadeus</a></div>
-  <div class="next">Prossima lettura a mezzanotte Europe/Rome · tra <span id="countdown">--:--:--</span></div>
+  <div class="sig"><span data-i18n="sig">AMADEUS — copia digitale, non un rimpiazzo</span> · <a href="https://www.instagram.com/iosonoamadeus/" target="_blank" rel="noopener">@iosonoamadeus</a></div>
+  <div class="next"><span data-i18n="next">Prossima lettura a mezzanotte Europe/Rome · tra</span> <span id="countdown">--:--:--</span></div>
   <a class="panzerotto" href="https://buymeacoffee.com/sciascillo" target="_blank" rel="noopener">🥟 Buy me a Panzerotto</a>
-  <div class="credit">Musica: “Gate of Steiner” — Takeshi Abo · <a href="https://www.youtube.com/watch?v=2Q9MqL83FeE" target="_blank" rel="noopener">ascoltala su YouTube</a></div>
+  <div class="credit"><span data-i18n="credit">Musica: “Gate of Steiner” — Takeshi Abo</span> · <a href="https://www.youtube.com/watch?v=2Q9MqL83FeE" target="_blank" rel="noopener" data-i18n="creditLink">ascoltala su YouTube</a></div>
 </footer>
 
 <div id="yt-holder" aria-hidden="true"></div>
@@ -415,6 +427,134 @@ footer .credit a{color:#6b8095}
   var SG = 1.048596;
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var $ = function(id){ return document.getElementById(id); };
+  /* ---------- lingue: IT / EN / JP, stessa divergenza ---------- */
+  var I18N = {
+    it: {
+      title:"Misuratore di divergenza — Amadeus",
+      navMeter:"Misuratore", navFields:"Campi attrattori", navLog:"Registro", navLab:"Laboratorio",
+      subtitle:"La lettura vera di oggi, aggiornata in diretta.",
+      source:"FONTE UNICA · stessa divergenza pubblicata sui social", sourceTz:"fuso Europe/Rome",
+      deviceLab:"FUTURE GADGET LABORATORY",
+      btnDmail:"Simula una D-Mail", btnLines:"Linee note",
+      simNote:"La simulazione non modifica la lettura del giorno.",
+      simTitle:"SIMULAZIONE — NON È LA LETTURA DEL GIORNO",
+      logTitle:"Registro osservazioni", logSub:"Ultimi 7 giorni · stessa fonte unica dei social",
+      thDate:"Data", thValue:"Divergenza", thField:"Campo",
+      fieldsTitle:"Campi attrattori", fieldsSub:"アトラクタフィールド · dove la convergenza tira la linea",
+      alphaTitle:"α · Campo α", alphaText:"Sotto 1.000000. La convergenza tira verso la distopia.",
+      chiTitle:"χ · Zona di confine", chiText:"Tra 1.000000 e 1.048596. Né α né β: una linea rara.",
+      betaTitle:"β · Campo β", betaText:"Sopra 1.048596. La convergenza tira verso la guerra.",
+      sig:"AMADEUS — copia digitale, non un rimpiazzo",
+      next:"Prossima lettura a mezzanotte Europe/Rome · tra",
+      credit:"Musica: “Gate of Steiner” — Takeshi Abo", creditLink:"ascoltala su YouTube",
+      cardField:"CAMPO", ariaValue:"Valore di divergenza attuale: ",
+      fieldNames:{sg:"Steins;Gate", near:"Prossimità Steins;Gate", alpha:"Campo α", chi:"Zona di confine", beta:"Campo β"},
+      msgs:{
+        sg:"1.048596. Ci siamo. La linea che non appartiene a nessun campo attrattore. Non rovinare tutto adesso, intesi?",
+        near:"Ci siamo quasi. La linea sta tremando sul bordo del campo. Respira, e non toccare niente a caso.",
+        alpha:"Campo α. La convergenza è ostinata, ma non invincibile. Osserva, registra, e non toccare niente a caso.",
+        chi:"Zona di confine. Né α né β: una linea rara. Goditela, ma con giudizio — se ne hai.",
+        beta:"Campo β. Qui la convergenza punta alla guerra, quindi vedi di non toccare nulla. Lo dico per il tuo bene, non perché mi preoccupi."
+      },
+      simField:"Campo", simDelta:"Δ da Steins;Gate", simReal:"La lettura vera di oggi resta",
+      simDmail:"D-Mail simulata nel passato: la linea si sposta di",
+      simLine:"Linea nota: ",
+      presets:["Linea originale","Prima D-Mail","Divergenza minima","D-Mail annullate","Steins;Gate"],
+      musicOn:"Accendi la musica: Gate of Steiner", musicOff:"Spegni la musica: Gate of Steiner",
+      months:["GENNAIO","FEBBRAIO","MARZO","APRILE","MAGGIO","GIUGNO","LUGLIO","AGOSTO","SETTEMBRE","OTTOBRE","NOVEMBRE","DICEMBRE"]
+    },
+    en: {
+      title:"Divergence Meter — Amadeus",
+      navMeter:"Meter", navFields:"Attractor Fields", navLog:"Log", navLab:"Laboratory",
+      subtitle:"Today's true reading, updated live.",
+      source:"SINGLE SOURCE · the same divergence posted on social media", sourceTz:"Europe/Rome time",
+      deviceLab:"FUTURE GADGET LABORATORY",
+      btnDmail:"Simulate a D-Mail", btnLines:"Known world lines",
+      simNote:"The simulation does not change today's reading.",
+      simTitle:"SIMULATION — NOT TODAY'S READING",
+      logTitle:"Observation log", logSub:"Last 7 days · same single source as social media",
+      thDate:"Date", thValue:"Divergence", thField:"Field",
+      fieldsTitle:"Attractor fields", fieldsSub:"アトラクタフィールド · where convergence pulls the line",
+      alphaTitle:"α · Alpha field", alphaText:"Below 1.000000. Convergence pulls toward dystopia.",
+      chiTitle:"χ · Boundary zone", chiText:"Between 1.000000 and 1.048596. Neither α nor β: a rare line.",
+      betaTitle:"β · Beta field", betaText:"Above 1.048596. Convergence pulls toward war.",
+      sig:"AMADEUS — a digital copy, not a replacement",
+      next:"Next reading at midnight Europe/Rome · in",
+      credit:"Music: “Gate of Steiner” — Takeshi Abo", creditLink:"listen on YouTube",
+      cardField:"FIELD", ariaValue:"Current divergence value: ",
+      fieldNames:{sg:"Steins;Gate", near:"Near Steins;Gate", alpha:"Alpha field", chi:"Boundary zone", beta:"Beta field"},
+      msgs:{
+        sg:"1.048596. We're here. The line that belongs to no attractor field. Don't ruin everything now, understood?",
+        near:"Almost there. The line is trembling at the edge of the field. Breathe, and don't touch anything at random.",
+        alpha:"Alpha field. Convergence is stubborn, but not invincible. Observe, record, and don't touch anything at random.",
+        chi:"Boundary zone. Neither α nor β: a rare line. Enjoy it, but with judgment — if you have any.",
+        beta:"Beta field. Here convergence points toward war, so don't touch anything. I'm saying it for your own good, not because I care."
+      },
+      simField:"Field", simDelta:"Δ from Steins;Gate", simReal:"Today's true reading remains",
+      simDmail:"Simulated D-Mail to the past: the line shifts by",
+      simLine:"Known world line: ",
+      presets:["Original line","First D-Mail","Minimum divergence","D-Mails undone","Steins;Gate"],
+      musicOn:"Turn on the music: Gate of Steiner", musicOff:"Turn off the music: Gate of Steiner",
+      months:["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"]
+    },
+    ja: {
+      title:"世界線変動率計 — アマデウス",
+      navMeter:"測定器", navFields:"アトラクタフィールド", navLog:"観測記録", navLab:"ラボ",
+      subtitle:"今日の真の測定値、リアルタイム更新。",
+      source:"共通ソース · SNSで公開されるのと同じ世界線変動率", sourceTz:"Europe/Rome 時間",
+      deviceLab:"未来ガジェット研究所",
+      btnDmail:"Dメールをシミュレーション", btnLines:"既知の世界線",
+      simNote:"シミュレーションは今日の測定値を変更しません。",
+      simTitle:"シミュレーション — 今日の測定値ではありません",
+      logTitle:"観測記録", logSub:"過去7日間 · SNSと同じ共通ソース",
+      thDate:"日付", thValue:"世界線変動率", thField:"フィールド",
+      fieldsTitle:"アトラクタフィールド", fieldsSub:"収束が世界線を引く場所",
+      alphaTitle:"α · αフィールド", alphaText:"1.000000未満。収束はディストピアへ引く。",
+      chiTitle:"χ · 境界域", chiText:"1.000000から1.048596の間。αでもβでもない、稀な世界線。",
+      betaTitle:"β · βフィールド", betaText:"1.048596超。収束は戦争へ引く。",
+      sig:"アマデウス — デジタルコピー、代わりではない",
+      next:"次の測定は Europe/Rome の深夜0時 · あと",
+      credit:"音楽：「Gate of Steiner」— 阿保剛", creditLink:"YouTubeで聴く",
+      cardField:"フィールド", ariaValue:"現在の世界線変動率：",
+      fieldNames:{sg:"Steins;Gate", near:"Steins;Gate接近", alpha:"αフィールド", chi:"境界域", beta:"βフィールド"},
+      msgs:{
+        sg:"1.048596。着いた。どのアトラクタフィールドにも属さない世界線。今さら全部台無しにするな、いいな？",
+        near:"もう少し。世界線がフィールドの縁で震えている。深呼吸して、むやみに触るな。",
+        alpha:"αフィールド。収束は頑固だが、絶対ではない。観測し、記録し、むやみに触るな。",
+        chi:"境界域。αでもβでもない、稀な世界線。楽しめ。ただし分別を持って——あれば、だが。",
+        beta:"βフィールド。ここでは収束が戦争を指す。何も触るな。あんたのためだ、心配してるわけじゃない。"
+      },
+      simField:"フィールド", simDelta:"Steins;Gateとの差 Δ", simReal:"今日の真の測定値はそのまま",
+      simDmail:"過去へのDメール・シミュレーション：世界線の移動量",
+      simLine:"既知の世界線：",
+      presets:["元の世界線","最初のDメール","最小変動率","Dメール取消後","Steins;Gate"],
+      musicOn:"音楽をオン：「Gate of Steiner」", musicOff:"音楽をオフ：「Gate of Steiner」",
+      months:["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"]
+    }
+  };
+  var LANG = (function(){
+    var q = new URLSearchParams(location.search).get("lang");
+    if (q && I18N[q]) return q;
+    var d = document.documentElement.dataset.defaultLang;
+    return I18N[d] ? d : "it";
+  })();
+  var T = I18N[LANG];
+  function applyLang(){
+    document.documentElement.lang = LANG;
+    document.title = T.title;
+    document.querySelectorAll("[data-i18n]").forEach(function(el){
+      var k = el.getAttribute("data-i18n");
+      if (T[k]) el.textContent = T[k];
+    });
+    var base = /\/(en|ja)\/?$/.test(location.pathname) ? "../" : "";
+    $("langIt").href = base || "./";
+    $("langEn").href = base + "en/";
+    $("langJa").href = base + "ja/";
+    $("langIt").classList.toggle("on", LANG==="it");
+    $("langEn").classList.toggle("on", LANG==="en");
+    $("langJa").classList.toggle("on", LANG==="ja");
+  }
+
 
   /* denti degli ingranaggi */
   ["teeth1","teeth2"].forEach(function(id){
@@ -443,16 +583,11 @@ footer .credit a{color:#6b8095}
 
   function fmt(v){ return v.toFixed(6); }
   function classify(v){
-    if (Math.abs(v-SG) < 0.0000005) return {key:"sg", sym:"%", name:"Steins;Gate",
-      msg:"1.048596. Ci siamo. La linea che non appartiene a nessun campo attrattore. Non rovinare tutto adesso, intesi?"};
-    if (Math.abs(v-SG) < 0.0012) return {key:"chi", sym:"χ", name:"Prossimità Steins;Gate",
-      msg:"Ci siamo quasi. La linea sta tremando sul bordo del campo. Respira, e non toccare niente a caso."};
-    if (v < 1) return {key:"alpha", sym:"α", name:"Campo α",
-      msg:"Campo α. La convergenza è ostinata, ma non invincibile. Osserva, registra, e non toccare niente a caso."};
-    if (v < SG) return {key:"chi", sym:"χ", name:"Zona di confine",
-      msg:"Zona di confine. Né α né β: una linea rara. Goditela, ma con giudizio — se ne hai."};
-    return {key:"beta", sym:"β", name:"Campo β",
-      msg:"Campo β. Qui la convergenza punta alla guerra, quindi vedi di non toccare nulla. Lo dico per il tuo bene, non perché mi preoccupi."};
+    if (Math.abs(v-SG) < 0.0000005) return {key:"sg", sym:"%", name:T.fieldNames.sg, msg:T.msgs.sg};
+    if (Math.abs(v-SG) < 0.0012) return {key:"chi", sym:"χ", name:T.fieldNames.near, msg:T.msgs.near};
+    if (v < 1) return {key:"alpha", sym:"α", name:T.fieldNames.alpha, msg:T.msgs.alpha};
+    if (v < SG) return {key:"chi", sym:"χ", name:T.fieldNames.chi, msg:T.msgs.chi};
+    return {key:"beta", sym:"β", name:T.fieldNames.beta, msg:T.msgs.beta};
   }
 
   /*
@@ -485,18 +620,21 @@ footer .credit a{color:#6b8095}
   }
   function dateKey(p){ return p.year+"-"+p.month+"-"+p.day; }
 
-  var MESI = ["GENNAIO","FEBBRAIO","MARZO","APRILE","MAGGIO","GIUGNO","LUGLIO","AGOSTO","SETTEMBRE","OTTOBRE","NOVEMBRE","DICEMBRE"];
+  function fmtDate(p){
+    if (LANG==="ja") return p.year+"年"+p.month+"月"+p.day+"日";
+    return p.day+" "+T.months[p.month-1]+" "+p.year;
+  }
   var currentKey = null, currentValue = null, busy = false;
 
   function render(v, p){
     var s = fmt(v), digits = s.replace(".","");
     for (var i=0;i<digitEls.length;i++) digitEls[i].textContent = digits[i] || "0";
     var c = classify(v), delta = Math.abs(v-SG);
-    $("housing").setAttribute("aria-label","Valore di divergenza attuale: "+s+", "+c.name);
-    $("liveValue").textContent = "Divergenza "+s+", "+c.name;
-    $("cardField").innerHTML = '<span class="sq"></span>CAMPO '+c.sym;
+    $("housing").setAttribute("aria-label", T.ariaValue+s+", "+c.name);
+    $("liveValue").textContent = T.thValue+" "+s+", "+c.name;
+    $("cardField").innerHTML = '<span class="sq"></span>'+T.cardField+" "+c.sym;
     $("cardDelta").textContent = "Δ "+fmt(delta);
-    $("cardDate").textContent = p.day+" "+MESI[p.month-1]+" "+p.year;
+    $("cardDate").textContent = fmtDate(p);
     var pct = Math.max(0, Math.min(100, v/1.2*100));
     $("marker").style.left = pct+"%";
     var lab = $("markerLab");
@@ -516,7 +654,8 @@ footer .credit a{color:#6b8095}
       var d = new Date(Date.UTC(p.year, p.month-1, p.day-i));
       var y=d.getUTCFullYear(), m=d.getUTCMonth()+1, dd=d.getUTCDate();
       var v = dailyValueFor(y,m,dd), c = classify(v);
-      rows += '<tr'+(i===0?' class="today"':'')+'><td>'+pad(dd)+"/"+pad(m)+"/"+y+
+      var dstr = LANG==="en" ? y+"-"+pad(m)+"-"+pad(dd) : pad(dd)+"/"+pad(m)+"/"+y;
+      rows += '<tr'+(i===0?' class="today"':'')+'><td>'+dstr+
               '</td><td>'+fmt(v)+'</td><td>'+c.sym+
               (i===0?' <span class="live-tag">● LIVE</span>':'')+'</td></tr>';
     }
@@ -556,6 +695,7 @@ footer .credit a{color:#6b8095}
     $("countdown").textContent =
       pad(Math.floor(left/3600))+":"+pad(Math.floor(left%3600/60))+":"+pad(left%60);
   }
+  applyLang();
   refresh(false);
   scrambleTo(currentValue, romeParts(new Date()));
   tick();
@@ -569,8 +709,8 @@ footer .credit a{color:#6b8095}
   function showSim(v, text){
     var c = classify(v);
     $("simValue").textContent = fmt(v);
-    $("simText").textContent = text + " Campo " + c.sym + " · Δ da Steins;Gate " + fmt(Math.abs(v-SG)) +
-      ". La lettura vera di oggi resta " + fmt(currentValue) + ".";
+    $("simText").textContent = text + " " + T.simField + " " + c.sym + " · " + T.simDelta + " " + fmt(Math.abs(v-SG)) +
+      ". " + T.simReal + " " + fmt(currentValue) + ".";
     simPanel.classList.add("open");
   }
   $("btnSteiner").addEventListener("click", function(){
@@ -581,28 +721,23 @@ footer .credit a{color:#6b8095}
     var dir = currentValue < SG ? 1 : -1;
     var step = (0.004 + Math.random()*0.07) * (Math.random() < 0.72 ? dir : -dir);
     var v = Math.max(0.000001, Math.min(1.199999, currentValue + step));
-    showSim(v, "D-Mail simulata nel passato: la linea si sposta di " + fmt(Math.abs(step)) + ".");
+    showSim(v, T.simDmail + " " + fmt(Math.abs(step)) + ".");
   });
-  var presets = [
-    {v:1.130426, t:"Linea originale"},
-    {v:0.571024, t:"Prima D-Mail"},
-    {v:0.337187, t:"Divergenza minima"},
-    {v:0.571046, t:"D-Mail annullate"},
-    {v:1.048596, t:"Steins;Gate"}
-  ];
+  var presetValues = [1.130426, 0.571024, 0.337187, 0.571046, 1.048596];
+  var presets = presetValues.map(function(v, idx){ return {v:v, t:T.presets[idx]}; });
   var wrap = $("presets");
   presets.forEach(function(pr){
     var b = document.createElement("button");
     b.type = "button"; b.className = "preset";
     b.innerHTML = "<b>"+fmt(pr.v)+"</b> · "+pr.t;
-    b.addEventListener("click", function(){ showSim(pr.v, "Linea nota: " + pr.t + "."); });
+    b.addEventListener("click", function(){ showSim(pr.v, T.simLine + pr.t + "."); });
     wrap.appendChild(b);
   });
   $("btnLines").addEventListener("click", function(){
     var open = simPanel.classList.toggle("open");
     this.setAttribute("aria-expanded", open ? "true" : "false");
     if (open && !$("simText").textContent)
-      showSim(SG, "Linea nota: Steins;Gate, fuori da ogni campo attrattore.");
+      showSim(SG, T.simLine + T.presets[4] + ".");
   });
 
   /* ---------- menu mobile ---------- */
@@ -624,8 +759,7 @@ footer .credit a{color:#6b8095}
   musicBtn.addEventListener("click", function(){
     musicOn = !musicOn;
     musicBtn.setAttribute("aria-pressed", musicOn ? "true" : "false");
-    musicBtn.setAttribute("aria-label",
-      (musicOn ? "Spegni" : "Accendi") + " la musica: Gate of Steiner");
+    musicBtn.setAttribute("aria-label", musicOn ? T.musicOff : T.musicOn);
     $("musicState").textContent = musicOn ? "ON" : "OFF";
     if (musicOn){
       if (!ytFrame){

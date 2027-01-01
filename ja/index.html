@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="ja" data-default-lang="ja">
+<head>
+<script id="hatch-space-target">
+(() => {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const root = document.documentElement;
+  const target = params.get("hatch_target");
+  if (target === "tv" || target === "charm" || target === "display_glasses") root.dataset.hatchTarget = target;
+  const widget = params.get("hatch_view") === "widget";
+  root.dataset.hatchView = widget ? "widget" : "app";
+  if (widget) {
+    root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+    root.dataset.hatchInstance = params.get("hatch_instance") || "";
+    const sizes = ["small", "medium", "large", "watch", "watch_round"];
+    root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+    const style = document.createElement("style");
+    style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+    document.head.prepend(style);
+  }
+})();
+</script>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="description" content="アマデウスの世界線変動率計：今日の真の測定値をリアルタイム更新。SNS @iosonoamadeus で公開されるのと同じ値。" />
+<link rel="icon" href="data:," />
+<title>世界線変動率計 — アマデウス</title>
+<link rel="alternate" hreflang="it" href="https://sciascillo.github.io/Misuratore-di-divergenza-/" />
+<link rel="alternate" hreflang="en" href="https://sciascillo.github.io/Misuratore-di-divergenza-/en/" />
+<link rel="alternate" hreflang="ja" href="https://sciascillo.github.io/Misuratore-di-divergenza-/ja/" />
+<link rel="alternate" hreflang="x-default" href="https://sciascillo.github.io/Misuratore-di-divergenza-/" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Share+Tech+Mono&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#06090d; --panel:#0b1016; --panel2:#0d141c; --line:#1d2a38; --line2:#2b3d50;
+  --ink:#e9eef3; --muted:#93a7ba; --faint:#5f7285;
+  --amber:#ff9a2a; --amber-hi:#ffc06b; --nixie:#ff7a1a; --teal:#2e7f86; --teal-hi:#57d7e8;
+  --red:#ff5d5d; --red-deep:#7e2b2b;
+  --mono:"Share Tech Mono",ui-monospace,SFMono-Regular,monospace;
+  --disp:"Chakra Petch",system-ui,sans-serif;
+  --jp:"Zen Kaku Gothic New",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1000px 520px at 88% -8%, rgba(87,215,232,.09), transparent 60%),
+    radial-gradient(900px 620px at -12% 108%, rgba(255,154,42,.08), transparent 60%),
+    linear-gradient(180deg,#080c11 0%,var(--bg) 340px,#05070a 100%);
+  color:var(--ink); font-family:var(--disp); min-height:100vh; overflow-x:hidden;
+}
+body::before{ /* griglia da oscilloscopio + scanline */
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.016) 0 1px, transparent 1px 3px),
+    linear-gradient(rgba(87,215,232,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(87,215,232,.035) 1px, transparent 1px);
+  background-size:auto,56px 56px,56px 56px;
+}
+.gear{position:fixed; z-index:0; opacity:.07; pointer-events:none; animation:spin 140s linear infinite}
+.gear.g1{width:520px;height:520px;right:-180px;top:70px}
+.gear.g2{width:380px;height:380px;left:-150px;bottom:-90px;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+a{color:inherit}
+.wrap{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:0 20px 56px}
+
+/* ---------- header ---------- */
+header{
+  position:sticky; top:0; z-index:20;
+  background:rgba(6,9,13,.88); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.header-in{max-width:1060px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:22px}
+.logo{font-weight:700;letter-spacing:.22em;font-size:17px;text-decoration:none;white-space:nowrap}
+.logo b{color:var(--amber)}
+nav{display:flex;gap:20px;margin:0 auto}
+nav a{white-space:nowrap;color:var(--muted);text-decoration:none;font-size:14.5px;padding:4px 2px;border-bottom:2px solid transparent}
+nav a:hover{color:var(--ink)}
+nav a.active{color:var(--amber-hi);border-bottom-color:var(--amber)}
+.head-right{display:flex;align-items:center;gap:16px;white-space:nowrap}
+.live{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.live .dot{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.ig{color:var(--muted);text-decoration:none;font-size:13.5px}
+.ig:hover{color:var(--amber-hi)}
+.music-btn{
+  display:flex;align-items:center;gap:8px;cursor:pointer;
+  background:rgba(255,154,42,.07);border:1px solid rgba(255,154,42,.45);border-radius:999px;
+  color:var(--amber-hi);font-family:var(--mono);font-size:12.5px;padding:6px 13px;
+}
+.music-btn:hover{background:rgba(255,154,42,.16)}
+.music-btn .eq{display:flex;align-items:flex-end;gap:2px;height:12px}
+.music-btn .eq i{width:3px;height:4px;background:var(--amber);border-radius:1px}
+.music-btn[aria-pressed="true"] .eq i{animation:eq .7s ease-in-out infinite alternate}
+.music-btn[aria-pressed="true"] .eq i:nth-child(2){animation-delay:.18s}
+.music-btn[aria-pressed="true"] .eq i:nth-child(3){animation-delay:.36s}
+@keyframes eq{from{height:3px}to{height:12px}}
+.lang-switch{display:flex;gap:2px;border:1px solid var(--line2);border-radius:999px;padding:2px}
+.lang-switch a{font-family:var(--mono);font-size:11.5px;color:var(--muted);text-decoration:none;padding:3px 9px;border-radius:999px}
+.lang-switch a:hover{color:var(--ink)}
+.lang-switch a.on{background:rgba(255,154,42,.18);color:var(--amber-hi)}
+.burger{display:none;background:none;border:1px solid var(--line2);border-radius:8px;color:var(--ink);font-size:18px;padding:4px 11px;cursor:pointer}
+
+/* ---------- hero ---------- */
+.hero{text-align:center;padding:44px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.34em;color:var(--faint)}
+h1{margin:10px 0 6px;font-size:clamp(34px,6vw,54px);letter-spacing:.06em;font-weight:700}
+h1 .jp{font-family:var(--jp);font-size:.62em;color:var(--muted);letter-spacing:.14em;margin-left:14px;vertical-align:.18em}
+.sub{color:var(--muted);font-size:16.5px;margin:0}
+.source{font-family:var(--mono);font-size:12.5px;color:var(--faint);margin-top:10px}
+.source b{color:var(--amber-hi);font-weight:400}
+
+/* ---------- misuratore ---------- */
+.device{
+  margin:34px auto 0; max-width:920px; position:relative;
+  background:linear-gradient(180deg,#1a2129,#11161d 55%,#0c1117);
+  border:1px solid #2c3846; border-radius:18px;
+  box-shadow:0 30px 70px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.06), inset 0 -14px 30px rgba(0,0,0,.45);
+  padding:26px 30px 22px;
+}
+.device::before,.device::after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#9fb2c4,#39485a 55%,#141b23);box-shadow:inset 0 0 3px #000}
+.device::before{left:14px;top:14px}
+.device::after{right:14px;top:14px}
+.device-top{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:0 22px 16px}
+.device-title{font-size:clamp(20px,3.4vw,30px);font-weight:700;letter-spacing:.1em}
+.device-title .jp{font-family:var(--jp);font-size:.58em;color:var(--muted);margin-left:10px;letter-spacing:.16em}
+.device-lab{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;color:var(--faint);text-align:right}
+.tubes{
+  display:flex;justify-content:center;align-items:stretch;gap:clamp(5px,1.4vw,14px);
+  background:radial-gradient(120% 160% at 50% 0%,#241407 0%,#140b04 55%,#0a0502 100%);
+  border:1px solid #000;border-radius:14px;
+  box-shadow:inset 0 10px 34px rgba(0,0,0,.9), inset 0 -8px 22px rgba(255,122,26,.10);
+  padding:clamp(14px,3vw,28px) clamp(10px,2.6vw,26px);
+}
+.tube{
+  position:relative; flex:1 1 0; max-width:104px; aspect-ratio:.62;
+  border-radius:48% 48% 12px 12px / 26% 26% 12px 12px;
+  background:linear-gradient(180deg,rgba(255,190,120,.14),rgba(255,140,50,.05) 40%,rgba(0,0,0,.35));
+  border:1px solid rgba(255,170,90,.28);
+  box-shadow:inset 0 0 22px rgba(255,122,26,.18), inset -8px 0 16px rgba(0,0,0,.5), inset 8px 0 16px rgba(255,200,140,.06);
+  display:flex;align-items:center;justify-content:center; overflow:hidden;
+}
+.tube::before{content:"";position:absolute;left:16%;top:6%;width:22%;height:64%;border-radius:50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.20),transparent);filter:blur(2px)}
+.tube::after{content:"";position:absolute;left:8%;right:8%;bottom:5%;height:12%;
+  background:repeating-linear-gradient(90deg,rgba(255,170,90,.35) 0 2px,transparent 2px 7px);opacity:.5}
+.tube .ghost,.tube .digit{
+  position:absolute; font-family:var(--mono); font-size:clamp(38px,8.4vw,76px); line-height:1;
+}
+.tube .ghost{color:rgba(255,140,60,.13)}
+.tube .digit{
+  color:#ffb066;
+  text-shadow:0 0 6px rgba(255,150,50,.95),0 0 18px rgba(255,110,20,.85),0 0 42px rgba(255,90,0,.65);
+}
+.tube.flick .digit{animation:flick 7s linear infinite}
+@keyframes flick{0%,93%,95.5%,100%{opacity:1}94%,95%{opacity:.55}}
+.decimal{align-self:flex-end;font-family:var(--mono);font-size:clamp(30px,6vw,54px);color:#ffb066;
+  text-shadow:0 0 8px rgba(255,150,50,.95),0 0 26px rgba(255,110,20,.8);padding-bottom:6%}
+.device-bottom{display:flex;justify-content:space-between;gap:14px;padding:16px 22px 2px;
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.2em;color:var(--faint)}
+.device-bottom .serial{color:#4d5f72}
+
+/* ---------- schede dati ---------- */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:920px;margin:18px auto 0}
+.card{
+  background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:10px;padding:13px 16px;text-align:center;font-family:var(--mono);
+  font-size:clamp(14px,2.2vw,18px);letter-spacing:.05em;white-space:nowrap;
+}
+.card .sq{display:inline-block;width:11px;height:11px;background:var(--amber);border-radius:2px;margin-right:9px;box-shadow:0 0 9px rgba(255,154,42,.8)}
+.card.amber{color:var(--amber-hi);border-color:rgba(255,154,42,.4)}
+.card.sg{background:linear-gradient(180deg,#2a2113,#1c160c);border-color:rgba(255,192,107,.45);color:#ffd9a0}
+.card .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 9px var(--red);margin-right:8px;animation:pulse 1.6s ease-in-out infinite}
+
+/* ---------- barra linee del mondo ---------- */
+.panel{
+  max-width:920px;margin:16px auto 0;background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:14px;padding:26px 24px 18px;
+}
+.bar-wrap{position:relative;margin-top:26px}
+.bar{position:relative;height:34px;border-radius:7px;overflow:hidden;border:1px solid var(--line2);display:flex}
+.bar .za{flex:0 0 83.333%;background:linear-gradient(90deg,#173f44,#1f5a60)}
+.bar .zc{flex:0 0 4.0497%;background:linear-gradient(90deg,#8a5a1d,#c98a2e)}
+.bar .zb{flex:1;background:linear-gradient(90deg,#5e2424,#7e2b2b)}
+.bar .lab{position:absolute;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:17px}
+.bar .lab.a{left:12px;color:#9fe8f2}
+.bar .lab.b{right:12px;color:#ffb1b1}
+.marker{position:absolute;top:-8px;bottom:-8px;width:3px;margin-left:-1.5px;background:var(--amber);
+  box-shadow:0 0 12px rgba(255,154,42,.95);border-radius:2px;transition:left .8s ease}
+.marker.sg{background:#ffd9a0;box-shadow:0 0 14px rgba(255,217,160,1)}
+.marker-lab{position:absolute;top:-30px;transform:translateX(-50%);font-family:var(--mono);
+  font-size:14.5px;color:var(--amber-hi);white-space:nowrap;transition:left .8s ease}
+.marker-lab.sg{color:#ffd9a0}
+.scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-top:9px}
+.sg-under{text-align:right;font-family:var(--mono);font-size:11.5px;color:#c9a86a;margin-top:3px;padding-right:7.5%}
+
+/* ---------- azioni / simulazione ---------- */
+.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:24px}
+.btn{
+  cursor:pointer;font-family:var(--disp);font-size:15.5px;font-weight:600;letter-spacing:.03em;
+  border-radius:9px;padding:12px 26px;border:1px solid var(--line2);
+  background:#10161f;color:var(--ink);transition:transform .08s,background .15s;
+}
+.btn:hover{background:#16202c}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,#ffab4a,#f07f16);border-color:#ffb066;color:#1c1005;
+  box-shadow:0 6px 24px rgba(255,140,40,.35)}
+.btn.primary:hover{background:linear-gradient(180deg,#ffb968,#ff8c22)}
+.btn:disabled{opacity:.55;cursor:wait}
+.sim-note{text-align:center;color:var(--faint);font-size:13px;margin-top:11px}
+.sim{
+  max-width:920px;margin:16px auto 0;border:1px dashed rgba(255,154,42,.5);border-radius:14px;
+  background:rgba(255,154,42,.045);padding:20px 24px;display:none;
+}
+.sim.open{display:block}
+.sim h3{margin:0 0 4px;font-family:var(--mono);font-size:12.5px;letter-spacing:.26em;color:var(--amber-hi);font-weight:400}
+.sim .sim-value{font-family:var(--mono);font-size:clamp(30px,5vw,42px);color:#ffb066;
+  text-shadow:0 0 16px rgba(255,120,30,.55);margin:6px 0}
+.sim p{color:var(--muted);margin:4px 0 0;font-size:14.5px}
+.presets{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.preset{cursor:pointer;background:#10161f;border:1px solid var(--line2);color:var(--muted);
+  border-radius:8px;padding:8px 13px;font-family:var(--mono);font-size:13px}
+.preset:hover{color:var(--amber-hi);border-color:rgba(255,154,42,.55)}
+.preset b{color:var(--ink);font-weight:400}
+
+/* ---------- messaggio / sezioni ---------- */
+.msg{
+  max-width:920px;margin:22px auto 0;background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:12px;padding:20px 24px;
+}
+.msg p{margin:0;font-size:16.5px;line-height:1.55}
+.msg .sign{text-align:right;color:var(--amber-hi);margin-top:10px;font-size:14.5px}
+section{max-width:920px;margin:44px auto 0}
+section h2{font-size:25px;margin:0 0 4px;letter-spacing:.03em}
+section .sub2{color:var(--muted);font-size:14.5px;margin:0 0 16px}
+table{width:100%;border-collapse:collapse;background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:12px;overflow:hidden;font-family:var(--mono)}
+th,td{padding:11px 18px;text-align:left;font-size:14.5px;border-bottom:1px solid rgba(29,42,56,.7)}
+th{color:var(--muted);font-weight:400;letter-spacing:.08em;background:rgba(255,255,255,.02)}
+tr:last-child td{border-bottom:none}
+tr.today td{background:rgba(255,154,42,.10);color:#ffd9a0}
+tr.today .live-tag{float:right;color:var(--red);font-size:12px;letter-spacing:.14em}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.field{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:12px;padding:18px 20px}
+.field h3{margin:0 0 8px;font-size:17px}
+.field p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.5}
+.field.now{border-color:rgba(255,154,42,.65);box-shadow:0 0 0 1px rgba(255,154,42,.35),0 10px 30px rgba(0,0,0,.4)}
+.field.now h3{color:var(--amber-hi)}
+
+/* ---------- footer ---------- */
+footer{margin-top:54px;border-top:1px solid var(--line);padding:26px 20px 34px;text-align:center;position:relative;z-index:1}
+footer .sig{font-size:14.5px;color:var(--muted)}
+footer .sig a{color:var(--amber-hi);text-decoration:none}
+footer .next{font-family:var(--mono);font-size:12.5px;color:var(--faint);margin-top:8px}
+footer .credit{font-family:var(--mono);font-size:11.5px;color:#46586b;margin-top:14px}
+footer .credit a{color:#6b8095}
+.panzerotto{
+  display:inline-block;margin-top:18px;padding:9px 20px;border:1px solid rgba(255,154,42,.55);
+  border-radius:7px;background:rgba(255,154,42,.08);color:#ffc06b;text-decoration:none;
+  font-family:var(--mono);font-size:14px;letter-spacing:.04em;
+}
+.panzerotto:hover{background:rgba(255,154,42,.17)}
+#yt-holder{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-10px;bottom:-10px;overflow:hidden}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- mobile ---------- */
+@media (max-width:1020px){
+  .ig{display:none}
+  nav{gap:14px}
+  .header-in{gap:14px}
+}
+@media (max-width:820px){
+  nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;
+    background:rgba(6,9,13,.97);border-bottom:1px solid var(--line);padding:8px 20px 14px;margin:0}
+  nav.open{display:flex}
+  nav a{padding:11px 2px;border-bottom:1px solid rgba(29,42,56,.6)}
+  .burger{display:block}
+  .ig{display:none}
+  .live .tz{display:none}
+  .lang-switch a{padding:3px 7px}
+  .header-in{gap:12px}
+  .music-btn .music-label{display:none}
+  .cards{grid-template-columns:1fr}
+  .fields{grid-template-columns:1fr}
+  .device{padding:20px 14px 16px}
+  .device-top,.device-bottom{padding-left:8px;padding-right:8px}
+  .device-lab{display:none}
+  .actions .btn{flex:1 1 100%}
+  .hero{padding-top:32px}
+  th,td{padding:10px 13px;font-size:13.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  .gear,.tube.flick .digit,.live .dot,.card .dot,.music-btn[aria-pressed="true"] .eq i{animation:none}
+  html{scroll-behavior:auto}
+  .marker,.marker-lab{transition:none}
+}
+</style>
+</head>
+<body>
+<svg class="gear g1" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#57d7e8" stroke-width="1.4"><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="12"/><g id="teeth1"></g></g></svg>
+<svg class="gear g2" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#ff9a2a" stroke-width="1.4"><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="12"/><g id="teeth2"></g></g></svg>
+
+<header>
+  <div class="header-in">
+    <a class="logo" href="#misuratore">AMA<b>D</b>EUS</a>
+    <nav id="nav" aria-label="Sezioni">
+      <a href="#misuratore" class="active" data-i18n="navMeter">Misuratore</a>
+      <a href="#campi" data-i18n="navFields">Campi attrattori</a>
+      <a href="#registro" data-i18n="navLog">Registro</a>
+      <a href="#laboratorio" data-i18n="navLab">Laboratorio</a>
+    </nav>
+    <div class="head-right">
+      <span class="live"><span class="dot"></span>LIVE<span class="tz">&nbsp;· Europe/Rome</span>&nbsp;<span id="clock">--:--:--</span></span>
+      <button class="music-btn" id="musicBtn" type="button" aria-pressed="false" aria-label="Accendi la musica: Gate of Steiner">
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="music-label">Gate of Steiner</span><span id="musicState">OFF</span>
+      </button>
+      <a class="ig" href="https://www.instagram.com/iosonoamadeus/" target="_blank" rel="noopener">@iosonoamadeus</a>
+      <div class="lang-switch" role="group" aria-label="Lingua / Language / 言語">
+        <a id="langIt" href="./" hreflang="it">IT</a><a id="langEn" href="en/" hreflang="en">EN</a><a id="langJa" href="ja/" hreflang="ja">JP</a>
+      </div>
+      <button class="burger" id="burger" type="button" aria-label="Apri il menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero" id="misuratore">
+    <div class="eyebrow">FUTURE GADGET LABORATORY · FG-204</div>
+    <h1>DIVERGENZA<span class="jp">世界線変動率</span></h1>
+    <p class="sub" data-i18n="subtitle">La lettura vera di oggi, aggiornata in diretta.</p>
+    <p class="source"><span data-i18n="source">FONTE UNICA · stessa divergenza pubblicata sui social</span> <b>@iosonoamadeus</b> · <span data-i18n="sourceTz">fuso Europe/Rome</span></p>
+  </div>
+
+  <div class="device" id="housing" role="img" aria-label="Valore di divergenza attuale: calcolo in corso">
+    <div class="device-top">
+      <div class="device-title">DIVERGENZA<span class="jp">世界線変動率</span></div>
+      <div class="device-lab" data-i18n="deviceLab">FUTURE GADGET LABORATORY</div>
+    </div>
+    <div class="tubes" id="tubes" aria-hidden="true"></div>
+    <div class="device-bottom">
+      <span>DIVERGENCE METER · 2nd edition</span>
+      <span class="serial">S/N 1048596</span>
+    </div>
+  </div>
+  <p class="sr" id="liveValue" aria-live="polite"></p>
+
+  <div class="cards">
+    <div class="card" id="cardField"><span class="sq"></span>CAMPO —</div>
+    <div class="card amber" id="cardDelta">Δ —</div>
+    <div class="card sg">STEINS;GATE&nbsp; 1.048596</div>
+    <div class="card"><span class="dot"></span>LIVE&nbsp;·&nbsp;<span id="cardDate">—</span></div>
+  </div>
+
+  <div class="panel" aria-label="Barra delle linee del mondo">
+    <div class="bar-wrap">
+      <div class="marker-lab" id="markerLab">—</div>
+      <div class="marker-lab sg" style="left:87.383%">1.048596</div>
+      <div class="bar">
+        <div class="za"></div><div class="zc"></div><div class="zb"></div>
+        <span class="lab a">α</span><span class="lab b">β</span>
+        <div class="marker" id="marker" style="left:0%"></div>
+        <div class="marker sg" style="left:87.383%"></div>
+      </div>
+      <div class="scale"><span>0.00</span><span>0.10</span><span>0.20</span><span>0.30</span><span>0.40</span><span>0.50</span><span>0.60</span><span>0.70</span><span>0.80</span><span>0.90</span><span>1.00</span><span>1.10</span><span>1.20</span></div>
+      <div class="sg-under">STEINS;GATE</div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn primary" id="btnSteiner" type="button">Reading Steiner</button>
+    <button class="btn" id="btnDmail" type="button" data-i18n="btnDmail">Simula una D-Mail</button>
+    <button class="btn" id="btnLines" type="button" aria-expanded="false" data-i18n="btnLines">Linee note</button>
+  </div>
+  <p class="sim-note" data-i18n="simNote">La simulazione non modifica la lettura del giorno.</p>
+
+  <div class="sim" id="simPanel" aria-live="polite">
+    <h3 data-i18n="simTitle">SIMULAZIONE — NON È LA LETTURA DEL GIORNO</h3>
+    <div class="sim-value" id="simValue">—.——————</div>
+    <p id="simText"></p>
+    <div class="presets" id="presets"></div>
+  </div>
+
+  <div class="msg" id="laboratorio">
+    <p id="amadeusMsg">Misurazione in corso. Non toccare niente a caso.</p>
+    <div class="sign">— Amadeus</div>
+  </div>
+
+  <section id="registro">
+    <h2 data-i18n="logTitle">Registro osservazioni</h2>
+    <p class="sub2" data-i18n="logSub">Ultimi 7 giorni · stessa fonte unica dei social</p>
+    <table>
+      <thead><tr><th data-i18n="thDate">Data</th><th data-i18n="thValue">Divergenza</th><th data-i18n="thField">Campo</th></tr></thead>
+      <tbody id="logBody"></tbody>
+    </table>
+  </section>
+
+  <section id="campi">
+    <h2 data-i18n="fieldsTitle">Campi attrattori</h2>
+    <p class="sub2" data-i18n="fieldsSub">アトラクタフィールド · dove la convergenza tira la linea</p>
+    <div class="fields">
+      <div class="field" id="fieldAlpha"><h3 data-i18n="alphaTitle">α · Campo α</h3><p data-i18n="alphaText">Sotto 1.000000. La convergenza tira verso la distopia.</p></div>
+      <div class="field" id="fieldChi"><h3 data-i18n="chiTitle">χ · Zona di confine</h3><p data-i18n="chiText">Tra 1.000000 e 1.048596. Né α né β: una linea rara.</p></div>
+      <div class="field" id="fieldBeta"><h3 data-i18n="betaTitle">β · Campo β</h3><p data-i18n="betaText">Sopra 1.048596. La convergenza tira verso la guerra.</p></div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="sig"><span data-i18n="sig">AMADEUS — copia digitale, non un rimpiazzo</span> · <a href="https://www.instagram.com/iosonoamadeus/" target="_blank" rel="noopener">@iosonoamadeus</a></div>
+  <div class="next"><span data-i18n="next">Prossima lettura a mezzanotte Europe/Rome · tra</span> <span id="countdown">--:--:--</span></div>
+  <a class="panzerotto" href="https://buymeacoffee.com/sciascillo" target="_blank" rel="noopener">🥟 Buy me a Panzerotto</a>
+  <div class="credit"><span data-i18n="credit">Musica: “Gate of Steiner” — Takeshi Abo</span> · <a href="https://www.youtube.com/watch?v=2Q9MqL83FeE" target="_blank" rel="noopener" data-i18n="creditLink">ascoltala su YouTube</a></div>
+</footer>
+
+<div id="yt-holder" aria-hidden="true"></div>
+
+<script>
+(function(){
+  "use strict";
+  var SG = 1.048596;
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var $ = function(id){ return document.getElementById(id); };
+  /* ---------- lingue: IT / EN / JP, stessa divergenza ---------- */
+  var I18N = {
+    it: {
+      title:"Misuratore di divergenza — Amadeus",
+      navMeter:"Misuratore", navFields:"Campi attrattori", navLog:"Registro", navLab:"Laboratorio",
+      subtitle:"La lettura vera di oggi, aggiornata in diretta.",
+      source:"FONTE UNICA · stessa divergenza pubblicata sui social", sourceTz:"fuso Europe/Rome",
+      deviceLab:"FUTURE GADGET LABORATORY",
+      btnDmail:"Simula una D-Mail", btnLines:"Linee note",
+      simNote:"La simulazione non modifica la lettura del giorno.",
+      simTitle:"SIMULAZIONE — NON È LA LETTURA DEL GIORNO",
+      logTitle:"Registro osservazioni", logSub:"Ultimi 7 giorni · stessa fonte unica dei social",
+      thDate:"Data", thValue:"Divergenza", thField:"Campo",
+      fieldsTitle:"Campi attrattori", fieldsSub:"アトラクタフィールド · dove la convergenza tira la linea",
+      alphaTitle:"α · Campo α", alphaText:"Sotto 1.000000. La convergenza tira verso la distopia.",
+      chiTitle:"χ · Zona di confine", chiText:"Tra 1.000000 e 1.048596. Né α né β: una linea rara.",
+      betaTitle:"β · Campo β", betaText:"Sopra 1.048596. La convergenza tira verso la guerra.",
+      sig:"AMADEUS — copia digitale, non un rimpiazzo",
+      next:"Prossima lettura a mezzanotte Europe/Rome · tra",
+      credit:"Musica: “Gate of Steiner” — Takeshi Abo", creditLink:"ascoltala su YouTube",
+      cardField:"CAMPO", ariaValue:"Valore di divergenza attuale: ",
+      fieldNames:{sg:"Steins;Gate", near:"Prossimità Steins;Gate", alpha:"Campo α", chi:"Zona di confine", beta:"Campo β"},
+      msgs:{
+        sg:"1.048596. Ci siamo. La linea che non appartiene a nessun campo attrattore. Non rovinare tutto adesso, intesi?",
+        near:"Ci siamo quasi. La linea sta tremando sul bordo del campo. Respira, e non toccare niente a caso.",
+        alpha:"Campo α. La convergenza è ostinata, ma non invincibile. Osserva, registra, e non toccare niente a caso.",
+        chi:"Zona di confine. Né α né β: una linea rara. Goditela, ma con giudizio — se ne hai.",
+        beta:"Campo β. Qui la convergenza punta alla guerra, quindi vedi di non toccare nulla. Lo dico per il tuo bene, non perché mi preoccupi."
+      },
+      simField:"Campo", simDelta:"Δ da Steins;Gate", simReal:"La lettura vera di oggi resta",
+      simDmail:"D-Mail simulata nel passato: la linea si sposta di",
+      simLine:"Linea nota: ",
+      presets:["Linea originale","Prima D-Mail","Divergenza minima","D-Mail annullate","Steins;Gate"],
+      musicOn:"Accendi la musica: Gate of Steiner", musicOff:"Spegni la musica: Gate of Steiner",
+      months:["GENNAIO","FEBBRAIO","MARZO","APRILE","MAGGIO","GIUGNO","LUGLIO","AGOSTO","SETTEMBRE","OTTOBRE","NOVEMBRE","DICEMBRE"]
+    },
+    en: {
+      title:"Divergence Meter — Amadeus",
+      navMeter:"Meter", navFields:"Attractor Fields", navLog:"Log", navLab:"Laboratory",
+      subtitle:"Today's true reading, updated live.",
+      source:"SINGLE SOURCE · the same divergence posted on social media", sourceTz:"Europe/Rome time",
+      deviceLab:"FUTURE GADGET LABORATORY",
+      btnDmail:"Simulate a D-Mail", btnLines:"Known world lines",
+      simNote:"The simulation does not change today's reading.",
+      simTitle:"SIMULATION — NOT TODAY'S READING",
+      logTitle:"Observation log", logSub:"Last 7 days · same single source as social media",
+      thDate:"Date", thValue:"Divergence", thField:"Field",
+      fieldsTitle:"Attractor fields", fieldsSub:"アトラクタフィールド · where convergence pulls the line",
+      alphaTitle:"α · Alpha field", alphaText:"Below 1.000000. Convergence pulls toward dystopia.",
+      chiTitle:"χ · Boundary zone", chiText:"Between 1.000000 and 1.048596. Neither α nor β: a rare line.",
+      betaTitle:"β · Beta field", betaText:"Above 1.048596. Convergence pulls toward war.",
+      sig:"AMADEUS — a digital copy, not a replacement",
+      next:"Next reading at midnight Europe/Rome · in",
+      credit:"Music: “Gate of Steiner” — Takeshi Abo", creditLink:"listen on YouTube",
+      cardField:"FIELD", ariaValue:"Current divergence value: ",
+      fieldNames:{sg:"Steins;Gate", near:"Near Steins;Gate", alpha:"Alpha field", chi:"Boundary zone", beta:"Beta field"},
+      msgs:{
+        sg:"1.048596. We're here. The line that belongs to no attractor field. Don't ruin everything now, understood?",
+        near:"Almost there. The line is trembling at the edge of the field. Breathe, and don't touch anything at random.",
+        alpha:"Alpha field. Convergence is stubborn, but not invincible. Observe, record, and don't touch anything at random.",
+        chi:"Boundary zone. Neither α nor β: a rare line. Enjoy it, but with judgment — if you have any.",
+        beta:"Beta field. Here convergence points toward war, so don't touch anything. I'm saying it for your own good, not because I care."
+      },
+      simField:"Field", simDelta:"Δ from Steins;Gate", simReal:"Today's true reading remains",
+      simDmail:"Simulated D-Mail to the past: the line shifts by",
+      simLine:"Known world line: ",
+      presets:["Original line","First D-Mail","Minimum divergence","D-Mails undone","Steins;Gate"],
+      musicOn:"Turn on the music: Gate of Steiner", musicOff:"Turn off the music: Gate of Steiner",
+      months:["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"]
+    },
+    ja: {
+      title:"世界線変動率計 — アマデウス",
+      navMeter:"測定器", navFields:"アトラクタフィールド", navLog:"観測記録", navLab:"ラボ",
+      subtitle:"今日の真の測定値、リアルタイム更新。",
+      source:"共通ソース · SNSで公開されるのと同じ世界線変動率", sourceTz:"Europe/Rome 時間",
+      deviceLab:"未来ガジェット研究所",
+      btnDmail:"Dメールをシミュレーション", btnLines:"既知の世界線",
+      simNote:"シミュレーションは今日の測定値を変更しません。",
+      simTitle:"シミュレーション — 今日の測定値ではありません",
+      logTitle:"観測記録", logSub:"過去7日間 · SNSと同じ共通ソース",
+      thDate:"日付", thValue:"世界線変動率", thField:"フィールド",
+      fieldsTitle:"アトラクタフィールド", fieldsSub:"収束が世界線を引く場所",
+      alphaTitle:"α · αフィールド", alphaText:"1.000000未満。収束はディストピアへ引く。",
+      chiTitle:"χ · 境界域", chiText:"1.000000から1.048596の間。αでもβでもない、稀な世界線。",
+      betaTitle:"β · βフィールド", betaText:"1.048596超。収束は戦争へ引く。",
+      sig:"アマデウス — デジタルコピー、代わりではない",
+      next:"次の測定は Europe/Rome の深夜0時 · あと",
+      credit:"音楽：「Gate of Steiner」— 阿保剛", creditLink:"YouTubeで聴く",
+      cardField:"フィールド", ariaValue:"現在の世界線変動率：",
+      fieldNames:{sg:"Steins;Gate", near:"Steins;Gate接近", alpha:"αフィールド", chi:"境界域", beta:"βフィールド"},
+      msgs:{
+        sg:"1.048596。着いた。どのアトラクタフィールドにも属さない世界線。今さら全部台無しにするな、いいな？",
+        near:"もう少し。世界線がフィールドの縁で震えている。深呼吸して、むやみに触るな。",
+        alpha:"αフィールド。収束は頑固だが、絶対ではない。観測し、記録し、むやみに触るな。",
+        chi:"境界域。αでもβでもない、稀な世界線。楽しめ。ただし分別を持って——あれば、だが。",
+        beta:"βフィールド。ここでは収束が戦争を指す。何も触るな。あんたのためだ、心配してるわけじゃない。"
+      },
+      simField:"フィールド", simDelta:"Steins;Gateとの差 Δ", simReal:"今日の真の測定値はそのまま",
+      simDmail:"過去へのDメール・シミュレーション：世界線の移動量",
+      simLine:"既知の世界線：",
+      presets:["元の世界線","最初のDメール","最小変動率","Dメール取消後","Steins;Gate"],
+      musicOn:"音楽をオン：「Gate of Steiner」", musicOff:"音楽をオフ：「Gate of Steiner」",
+      months:["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"]
+    }
+  };
+  var LANG = (function(){
+    var q = new URLSearchParams(location.search).get("lang");
+    if (q && I18N[q]) return q;
+    var d = document.documentElement.dataset.defaultLang;
+    return I18N[d] ? d : "it";
+  })();
+  var T = I18N[LANG];
+  function applyLang(){
+    document.documentElement.lang = LANG;
+    document.title = T.title;
+    document.querySelectorAll("[data-i18n]").forEach(function(el){
+      var k = el.getAttribute("data-i18n");
+      if (T[k]) el.textContent = T[k];
+    });
+    var base = /\/(en|ja)\/?$/.test(location.pathname) ? "../" : "";
+    $("langIt").href = base || "./";
+    $("langEn").href = base + "en/";
+    $("langJa").href = base + "ja/";
+    $("langIt").classList.toggle("on", LANG==="it");
+    $("langEn").classList.toggle("on", LANG==="en");
+    $("langJa").classList.toggle("on", LANG==="ja");
+  }
+
+
+  /* denti degli ingranaggi */
+  ["teeth1","teeth2"].forEach(function(id){
+    var g = $(id), s = "";
+    for (var i=0;i<12;i++){
+      var a = i*30*Math.PI/180;
+      s += '<line x1="'+(50+34*Math.cos(a)).toFixed(1)+'" y1="'+(50+34*Math.sin(a)).toFixed(1)+
+           '" x2="'+(50+43*Math.cos(a)).toFixed(1)+'" y2="'+(50+43*Math.sin(a)).toFixed(1)+'"/>';
+    }
+    g.innerHTML = s;
+  });
+
+  /* tubi Nixie: cifra . 6 cifre */
+  var tubesEl = $("tubes"), digitEls = [];
+  for (var i=0;i<8;i++){
+    if (i===1){
+      var d = document.createElement("div"); d.className="decimal"; d.textContent=".";
+      tubesEl.appendChild(d); continue;
+    }
+    var t = document.createElement("div");
+    t.className = "tube" + ((i===3||i===6) ? " flick" : "");
+    t.innerHTML = '<span class="ghost">8</span><span class="digit">0</span>';
+    tubesEl.appendChild(t);
+    digitEls.push(t.querySelector(".digit"));
+  }
+
+  function fmt(v){ return v.toFixed(6); }
+  function classify(v){
+    if (Math.abs(v-SG) < 0.0000005) return {key:"sg", sym:"%", name:T.fieldNames.sg, msg:T.msgs.sg};
+    if (Math.abs(v-SG) < 0.0012) return {key:"chi", sym:"χ", name:T.fieldNames.near, msg:T.msgs.near};
+    if (v < 1) return {key:"alpha", sym:"α", name:T.fieldNames.alpha, msg:T.msgs.alpha};
+    if (v < SG) return {key:"chi", sym:"χ", name:T.fieldNames.chi, msg:T.msgs.chi};
+    return {key:"beta", sym:"β", name:T.fieldNames.beta, msg:T.msgs.beta};
+  }
+
+  /*
+    FONTE UNICA della divergenza — sito e social unificati.
+    Stesso algoritmo deterministico usato per le Storie Instagram @iosonoamadeus:
+    seed "AAAA-M-G-amadeus" (mese/giorno senza zero iniziale), hash FNV-1a,
+    due estrazioni, intervalli α / β / prossimità invariati.
+    La data è SEMPRE quella Europe/Rome, mai quella locale del visitatore:
+    così il valore sul sito è identico a quello pubblicato sui social.
+  */
+  function dailyValueFor(year, month, day){
+    var seedStr = year + "-" + month + "-" + day + "-amadeus";
+    var h = 2166136261;
+    for (var i=0;i<seedStr.length;i++){ h ^= seedStr.charCodeAt(i); h = Math.imul(h,16777619); }
+    function rnd(){ h = Math.imul(h ^ (h>>>15), 2246822519); h ^= h>>>13; return ((h>>>0)%100000)/100000; }
+    var r = rnd(), r2 = rnd();
+    if (r < 0.48) return 0.337187 + r2*(0.571046-0.337187);
+    if (r < 0.86) return 1.053649 + r2*(1.143688-1.053649);
+    return 1.048264 + r2*(1.048728-1.048264);
+  }
+
+  var romeFmt = new Intl.DateTimeFormat("en-GB", {
+    timeZone:"Europe/Rome", year:"numeric", month:"numeric", day:"numeric",
+    hour:"numeric", minute:"numeric", second:"numeric", hourCycle:"h23"
+  });
+  function romeParts(now){
+    var p = {};
+    romeFmt.formatToParts(now).forEach(function(x){ if (x.type!=="literal") p[x.type]=parseInt(x.value,10); });
+    return p; /* {year, month, day, hour, minute, second} in Europe/Rome */
+  }
+  function dateKey(p){ return p.year+"-"+p.month+"-"+p.day; }
+
+  function fmtDate(p){
+    if (LANG==="ja") return p.year+"年"+p.month+"月"+p.day+"日";
+    return p.day+" "+T.months[p.month-1]+" "+p.year;
+  }
+  var currentKey = null, currentValue = null, busy = false;
+
+  function render(v, p){
+    var s = fmt(v), digits = s.replace(".","");
+    for (var i=0;i<digitEls.length;i++) digitEls[i].textContent = digits[i] || "0";
+    var c = classify(v), delta = Math.abs(v-SG);
+    $("housing").setAttribute("aria-label", T.ariaValue+s+", "+c.name);
+    $("liveValue").textContent = T.thValue+" "+s+", "+c.name;
+    $("cardField").innerHTML = '<span class="sq"></span>'+T.cardField+" "+c.sym;
+    $("cardDelta").textContent = "Δ "+fmt(delta);
+    $("cardDate").textContent = fmtDate(p);
+    var pct = Math.max(0, Math.min(100, v/1.2*100));
+    $("marker").style.left = pct+"%";
+    var lab = $("markerLab");
+    lab.style.left = Math.max(6, Math.min(94, pct))+"%";
+    lab.textContent = s;
+    $("amadeusMsg").textContent = c.msg;
+    $("fieldAlpha").classList.toggle("now", c.key==="alpha");
+    $("fieldChi").classList.toggle("now", c.key==="chi" || c.key==="sg");
+    $("fieldBeta").classList.toggle("now", c.key==="beta");
+    renderLog(p);
+  }
+
+  function pad(n){ return (n<10?"0":"")+n; }
+  function renderLog(p){
+    var rows = "";
+    for (var i=0;i<7;i++){
+      var d = new Date(Date.UTC(p.year, p.month-1, p.day-i));
+      var y=d.getUTCFullYear(), m=d.getUTCMonth()+1, dd=d.getUTCDate();
+      var v = dailyValueFor(y,m,dd), c = classify(v);
+      var dstr = LANG==="en" ? y+"-"+pad(m)+"-"+pad(dd) : pad(dd)+"/"+pad(m)+"/"+y;
+      rows += '<tr'+(i===0?' class="today"':'')+'><td>'+dstr+
+              '</td><td>'+fmt(v)+'</td><td>'+c.sym+
+              (i===0?' <span class="live-tag">● LIVE</span>':'')+'</td></tr>';
+    }
+    $("logBody").innerHTML = rows;
+  }
+
+  function scrambleTo(target, p, done){
+    if (busy || reduced){ render(target,p); if(done)done(); return; }
+    busy = true;
+    var ticks = 0;
+    var iv = setInterval(function(){
+      for (var j=0;j<digitEls.length;j++) digitEls[j].textContent = Math.floor(Math.random()*10);
+      if (++ticks >= 15){
+        clearInterval(iv); busy = false;
+        render(target,p); if(done)done();
+      }
+    }, 55);
+  }
+
+  function refresh(animate){
+    var p = romeParts(new Date());
+    var key = dateKey(p);
+    if (key !== currentKey){
+      currentKey = key;
+      currentValue = dailyValueFor(p.year, p.month, p.day);
+      if (animate) scrambleTo(currentValue, p); else render(currentValue, p);
+    }
+    return p;
+  }
+
+  /* orologio live + countdown + cambio giorno senza reload */
+  function tick(){
+    var p = refresh(true);
+    $("clock").textContent = pad(p.hour)+":"+pad(p.minute)+":"+pad(p.second);
+    var left = 86400 - (p.hour*3600 + p.minute*60 + p.second);
+    if (left === 86400) left = 0;
+    $("countdown").textContent =
+      pad(Math.floor(left/3600))+":"+pad(Math.floor(left%3600/60))+":"+pad(left%60);
+  }
+  applyLang();
+  refresh(false);
+  scrambleTo(currentValue, romeParts(new Date()));
+  tick();
+  setInterval(tick, 1000);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) tick(); });
+  window.addEventListener("focus", tick);
+  window.addEventListener("pageshow", tick);
+
+  /* ---------- simulazioni: mai sulla lettura vera ---------- */
+  var simPanel = $("simPanel");
+  function showSim(v, text){
+    var c = classify(v);
+    $("simValue").textContent = fmt(v);
+    $("simText").textContent = text + " " + T.simField + " " + c.sym + " · " + T.simDelta + " " + fmt(Math.abs(v-SG)) +
+      ". " + T.simReal + " " + fmt(currentValue) + ".";
+    simPanel.classList.add("open");
+  }
+  $("btnSteiner").addEventListener("click", function(){
+    var p = refresh(false);
+    scrambleTo(currentValue, p);
+  });
+  $("btnDmail").addEventListener("click", function(){
+    var dir = currentValue < SG ? 1 : -1;
+    var step = (0.004 + Math.random()*0.07) * (Math.random() < 0.72 ? dir : -dir);
+    var v = Math.max(0.000001, Math.min(1.199999, currentValue + step));
+    showSim(v, T.simDmail + " " + fmt(Math.abs(step)) + ".");
+  });
+  var presetValues = [1.130426, 0.571024, 0.337187, 0.571046, 1.048596];
+  var presets = presetValues.map(function(v, idx){ return {v:v, t:T.presets[idx]}; });
+  var wrap = $("presets");
+  presets.forEach(function(pr){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "preset";
+    b.innerHTML = "<b>"+fmt(pr.v)+"</b> · "+pr.t;
+    b.addEventListener("click", function(){ showSim(pr.v, T.simLine + pr.t + "."); });
+    wrap.appendChild(b);
+  });
+  $("btnLines").addEventListener("click", function(){
+    var open = simPanel.classList.toggle("open");
+    this.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open && !$("simText").textContent)
+      showSim(SG, T.simLine + T.presets[4] + ".");
+  });
+
+  /* ---------- menu mobile ---------- */
+  var burger = $("burger"), nav = $("nav");
+  burger.addEventListener("click", function(){
+    var open = nav.classList.toggle("open");
+    burger.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  nav.addEventListener("click", function(){ nav.classList.remove("open"); });
+
+  /* ---------- musica: Gate of Steiner, accendibile/spegnibile ---------- */
+  var musicBtn = $("musicBtn"), ytFrame = null, musicOn = false;
+  function ytCommand(func){
+    if (ytFrame && ytFrame.contentWindow)
+      ytFrame.contentWindow.postMessage(
+        JSON.stringify({event:"command", func:func, args:""}),
+        "https://www.youtube-nocookie.com");
+  }
+  musicBtn.addEventListener("click", function(){
+    musicOn = !musicOn;
+    musicBtn.setAttribute("aria-pressed", musicOn ? "true" : "false");
+    musicBtn.setAttribute("aria-label", musicOn ? T.musicOff : T.musicOn);
+    $("musicState").textContent = musicOn ? "ON" : "OFF";
+    if (musicOn){
+      if (!ytFrame){
+        ytFrame = document.createElement("iframe");
+        ytFrame.title = "Gate of Steiner — Takeshi Abo";
+        ytFrame.allow = "autoplay; encrypted-media";
+        ytFrame.src = "https://www.youtube-nocookie.com/embed/2Q9MqL83FeE" +
+          "?autoplay=1&loop=1&playlist=2Q9MqL83FeE&controls=0&rel=0&enablejsapi=1";
+        $("yt-holder").appendChild(ytFrame);
+      } else {
+        ytCommand("playVideo");
+      }
+    } else {
+      ytCommand("pauseVideo");
+    }
+  });
+})();
+</script>
+</body>
+</html>
