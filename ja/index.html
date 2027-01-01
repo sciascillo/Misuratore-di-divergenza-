@@ -270,10 +270,16 @@ footer .credit a{color:#6b8095}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ---------- mobile ---------- */
-@media (max-width:1020px){
+@media (max-width:1280px){
   .ig{display:none}
+  .live .tz{display:none}
   nav{gap:14px}
   .header-in{gap:14px}
+}
+@media (max-width:1120px){
+  .music-btn .music-label{display:none}
+  nav{gap:11px}
+  nav a{font-size:13.5px}
 }
 @media (max-width:820px){
   nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;
@@ -333,14 +339,14 @@ footer .credit a{color:#6b8095}
 <div class="wrap">
   <div class="hero" id="misuratore">
     <div class="eyebrow">FUTURE GADGET LABORATORY · FG-204</div>
-    <h1>DIVERGENZA<span class="jp">世界線変動率</span></h1>
+    <h1><span data-i18n="heroTitle">DIVERGENZA</span><span class="jp">世界線変動率</span></h1>
     <p class="sub" data-i18n="subtitle">La lettura vera di oggi, aggiornata in diretta.</p>
     <p class="source"><span data-i18n="source">FONTE UNICA · stessa divergenza pubblicata sui social</span> <b>@iosonoamadeus</b> · <span data-i18n="sourceTz">fuso Europe/Rome</span></p>
   </div>
 
   <div class="device" id="housing" role="img" aria-label="Valore di divergenza attuale: calcolo in corso">
     <div class="device-top">
-      <div class="device-title">DIVERGENZA<span class="jp">世界線変動率</span></div>
+      <div class="device-title"><span data-i18n="heroTitle">DIVERGENZA</span><span class="jp">世界線変動率</span></div>
       <div class="device-lab" data-i18n="deviceLab">FUTURE GADGET LABORATORY</div>
     </div>
     <div class="tubes" id="tubes" aria-hidden="true"></div>
@@ -358,7 +364,7 @@ footer .credit a{color:#6b8095}
     <div class="card"><span class="dot"></span>LIVE&nbsp;·&nbsp;<span id="cardDate">—</span></div>
   </div>
 
-  <div class="panel" aria-label="Barra delle linee del mondo">
+  <div class="panel" id="barPanel" aria-label="Barra delle linee del mondo">
     <div class="bar-wrap">
       <div class="marker-lab" id="markerLab">—</div>
       <div class="marker-lab sg" style="left:87.383%">1.048596</div>
@@ -431,6 +437,7 @@ footer .credit a{color:#6b8095}
   var I18N = {
     it: {
       title:"Misuratore di divergenza — Amadeus",
+      heroTitle:"DIVERGENZA", ariaNav:"Sezioni", ariaBar:"Barra delle linee del mondo", ariaMenu:"Apri il menu",
       navMeter:"Misuratore", navFields:"Campi attrattori", navLog:"Registro", navLab:"Laboratorio",
       subtitle:"La lettura vera di oggi, aggiornata in diretta.",
       source:"FONTE UNICA · stessa divergenza pubblicata sui social", sourceTz:"fuso Europe/Rome",
@@ -465,6 +472,7 @@ footer .credit a{color:#6b8095}
     },
     en: {
       title:"Divergence Meter — Amadeus",
+      heroTitle:"DIVERGENCE", ariaNav:"Sections", ariaBar:"World lines bar", ariaMenu:"Open menu",
       navMeter:"Meter", navFields:"Attractor Fields", navLog:"Log", navLab:"Laboratory",
       subtitle:"Today's true reading, updated live.",
       source:"SINGLE SOURCE · the same divergence posted on social media", sourceTz:"Europe/Rome time",
@@ -499,6 +507,7 @@ footer .credit a{color:#6b8095}
     },
     ja: {
       title:"世界線変動率計 — アマデウス",
+      heroTitle:"世界線変動率", ariaNav:"セクション", ariaBar:"世界線バー", ariaMenu:"メニューを開く",
       navMeter:"測定器", navFields:"アトラクタフィールド", navLog:"観測記録", navLab:"ラボ",
       subtitle:"今日の真の測定値、リアルタイム更新。",
       source:"共通ソース · SNSで公開されるのと同じ世界線変動率", sourceTz:"Europe/Rome 時間",
@@ -553,6 +562,11 @@ footer .credit a{color:#6b8095}
     $("langIt").classList.toggle("on", LANG==="it");
     $("langEn").classList.toggle("on", LANG==="en");
     $("langJa").classList.toggle("on", LANG==="ja");
+    $("nav").setAttribute("aria-label", T.ariaNav);
+    $("barPanel").setAttribute("aria-label", T.ariaBar);
+    $("burger").setAttribute("aria-label", T.ariaMenu);
+    $("musicBtn").setAttribute("aria-label",
+      $("musicBtn").getAttribute("aria-pressed")==="true" ? T.musicOff : T.musicOn);
   }
 
 
